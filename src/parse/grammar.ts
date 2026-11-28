@@ -66,7 +66,7 @@ function shapesFor(language: Language, grammar: Grammar): Language[] {
 	return language.id === grammar.shared.id ? [language] : [language, grammar.shared];
 }
 
-function matchCategory(tokens: Token[], position: number, category: Category, language: Language, grammar: Grammar): Match[] {
+export function matchCategory(tokens: Token[], position: number, category: Category, language: Language, grammar: Grammar): Match[] {
 	return shapesFor(language, grammar).flatMap((owner) =>
 		owner.shapes
 			.filter((shape) => shape.produces === category)

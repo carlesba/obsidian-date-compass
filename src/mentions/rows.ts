@@ -1,6 +1,6 @@
 import type { Moment } from "moment";
 import { t } from "../i18n/index.ts";
-import { complete, parse } from "../parse/index.ts";
+import { complete, itemsOf, parse } from "../parse/index.ts";
 import type { Completion, Interpretation, ParseOptions, Span } from "../parse/index.ts";
 import { noteName, notePath } from "../dateNotes/paths.ts";
 import type { MomentFactory } from "../dateNotes/paths.ts";
@@ -57,7 +57,7 @@ export function buildRows(query: string, context: RowContext): DateRow[] {
 	const rows: DateRow[] = [];
 	const seen = new Set<string>();
 	for (const { source, text: phrase, interpretation } of candidates) {
-		const notes = notesOf(interpretation, context);
+		const notes = notesOf(itemsOf(interpretation.result), context);
 		if (!notes) continue;
 		const key = notes.map((note) => note.path).join("\n");
 		if (seen.has(key)) continue;
@@ -79,8 +79,8 @@ export function mayStillMatch(query: string, context: RowContext): boolean {
 	return parser.complete(text, context.now.toDate(), context.options).some((completion) => completion.interpretations.length === 0);
 }
 
-function notesOf({ result }: Interpretation, context: RowContext): NoteRef[] | undefined {
-	const spans = spansWithin(result.kind === "sequence" ? result.items : [result.span], context);
+export function notesOf(items: readonly Span[], context: RowContext): NoteRef[] | undefined {
+	const spans = spansWithin(items, context);
 	if (!spans) return undefined;
 	const notes: NoteRef[] = [];
 	for (const span of spans) {
@@ -143,7 +143,7 @@ function sequenceDescription(notes: readonly NoteRef[], now: Moment): string {
 	return `${rangeDescription(notes, now, " → ")} · ${noteCount(notes)}`;
 }
 
-export function rowLabel(row: DateRow, now: Moment): string {
+export function rowLabel(row: Pick<DateRow, "notes">, now: Moment): string {
 	if (row.notes.length > 1) return sequenceDescription(row.notes, now);
 	const [note] = row.notes;
 	return `${noteDescription(note, now)} → [[${note.name}]]`;

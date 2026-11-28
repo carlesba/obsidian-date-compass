@@ -5,7 +5,7 @@ import { dateNotesWithoutQuarter } from "./fixtures.ts";
 import type { Analysis, Interpretation, ParseOptions, Refusal } from "../src/parse/index.ts";
 import type { DateParser } from "../src/mentions/rows.ts";
 import type { EditorPosition } from "obsidian";
-import { insertAtCursor, insertLinks, previewSequence } from "../src/sequence/preview.ts";
+import { insertAtCursor, insertLinks, previewPropertyDates, previewSequence } from "../src/sequence/preview.ts";
 import type { InsertionEditor, InsertionRange, SequenceContext } from "../src/sequence/preview.ts";
 
 const now = moment("2026-11-17 12:00", "YYYY-MM-DD HH:mm");
@@ -122,4 +122,30 @@ test("links can replace the typed mention instead of the selection", () => {
 	assert.deepEqual(editor.replaced, [{ text: "[[a]], [[b]]", range }]);
 	insertLinks(editor, ["[[a]]"], "commaSpace");
 	assert.deepEqual(editor.inserted, ["[[a]]"]);
+});
+
+test("property dates inherit month and year without changing ordinary previews", () => {
+	const cases: [string, string[]][] = [
+		["jan 2", ["2027-01-02"]],
+		["jan 2 3 and 10", ["2027-01-02", "2027-01-03", "2027-01-10"]],
+		["Dec 28 and Jan 3", ["2026-12-28", "2027-01-03"]],
+		["in 2028 Feb 10 and 14 to 18, March 18 and Jun 8", ["2028-02-10", "2028-02-14", "2028-02-15", "2028-02-16", "2028-02-17", "2028-02-18", "2028-03-18", "2028-06-08"]],
+		["in 2028 Dec 28 and Jan 3", ["2028-12-28", "2028-01-03"]],
+		["Nov 17 and 2", ["2026-11-17", "2026-11-02"]],
+		["Jan 2 2020", ["2020-01-02"]],
+		["tomorrow", ["2026-11-18"]],
+	];
+	for (const [query, expected] of cases) {
+		const preview = previewPropertyDates(query, context());
+		assert.deepEqual(preview.kind === "dates" && preview.notes.map((note) => note.name), expected, query);
+	}
+	for (const query of ["Feb 30 and 3", "jan 2 and", "jan 2 and junk", "jan 2 and 32"]) assert.equal(previewPropertyDates(query, context()).kind, "invalid", query);
+	assert.equal(previewSequence("jan 2 3 and 10", context()).kind, "invalid");
+	const es = previewPropertyDates("en 2028 10 de febrero y 14 a 16", context({ options: { ...options, languages: ["es"] } }));
+	assert.deepEqual(es.kind === "dates" && es.notes.map((note) => note.name), ["2028-02-10", "2028-02-14", "2028-02-15", "2028-02-16"]);
+	assert.deepEqual(previewPropertyDates("Jan 1 to Dec 31 and Jan 2 to Dec 31", context()), {
+		kind: "invalid", text: "This makes more than 366 dates. Shorten the range or sequence.",
+	});
+	const ordinary = previewSequence("jan 2", context());
+	assert.equal(ordinary.kind === "dates" && ordinary.notes[0].name, "2026-01-02");
 });

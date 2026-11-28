@@ -9,7 +9,7 @@ import type { LinkStyle } from "../insertion/linkStyle.ts";
 import type { Period } from "../dateNotes/periods.ts";
 import type { NoteRef } from "../mentions/rows.ts";
 import type { DateCompassSettings } from "../settings.ts";
-import { insertLinks, previewSequence } from "./preview.ts";
+import { insertLinks, previewPropertyDates, previewSequence } from "./preview.ts";
 import type { InsertionRange, SequencePreview } from "./preview.ts";
 
 export interface DatesQuestion {
@@ -47,7 +47,8 @@ export class DatesModal extends Modal {
 		const previewEl = this.contentEl.createDiv({ cls: "date-compass-dates-reading" });
 		const linksEl = this.contentEl.createDiv({ cls: "date-compass-dates-links" });
 		const showPreview = () => {
-			this.preview = previewSequence(input.value, obsidianRowContext(this.settings(), this.question.targets));
+			const preview = this.question.propertyName === undefined ? previewSequence : previewPropertyDates;
+			this.preview = preview(input.value, obsidianRowContext(this.settings(), this.question.targets));
 			previewEl.setText(this.preview.kind === "empty" ? "" : this.preview.text);
 			linksEl.setText(this.linksLine(input.value));
 		};
