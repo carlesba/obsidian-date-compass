@@ -1,3 +1,5 @@
+import { activeMentionAt, isDeadEnd } from "../src/mentions/trigger.ts";
+import { buildRows, mayStillMatch, singleNoteRows } from "../src/mentions/rows.ts";
 import { test } from "node:test";
 import { strict as assert } from "node:assert";
 import { moment } from "./moment.ts";
@@ -5,7 +7,7 @@ import { dateNotesWithoutQuarter } from "./fixtures.ts";
 import type { Analysis, Interpretation, ParseOptions, Refusal } from "../src/parse/index.ts";
 import type { DateParser } from "../src/mentions/rows.ts";
 import type { EditorPosition } from "obsidian";
-import { insertAtCursor, insertLinks, previewPropertyDates, previewSequence } from "../src/sequence/preview.ts";
+import { insertAtCursor, insertLinks, previewSequence } from "../src/sequence/preview.ts";
 import type { InsertionEditor, InsertionRange, SequenceContext } from "../src/sequence/preview.ts";
 
 const now = moment("2026-11-17 12:00", "YYYY-MM-DD HH:mm");
@@ -124,7 +126,7 @@ test("links can replace the typed mention instead of the selection", () => {
 	assert.deepEqual(editor.inserted, ["[[a]]"]);
 });
 
-test("property dates inherit month and year without changing ordinary previews", () => {
+test("Dates previews inherit month and year", () => {
 	const cases: [string, string[]][] = [
 		["jan 2", ["2027-01-02"]],
 		["jan 2 3 and 10", ["2027-01-02", "2027-01-03", "2027-01-10"]],
@@ -136,16 +138,29 @@ test("property dates inherit month and year without changing ordinary previews",
 		["tomorrow", ["2026-11-18"]],
 	];
 	for (const [query, expected] of cases) {
-		const preview = previewPropertyDates(query, context());
+		const preview = previewSequence(query, context());
 		assert.deepEqual(preview.kind === "dates" && preview.notes.map((note) => note.name), expected, query);
 	}
-	for (const query of ["Feb 30 and 3", "jan 2 and", "jan 2 and junk", "jan 2 and 32"]) assert.equal(previewPropertyDates(query, context()).kind, "invalid", query);
-	assert.equal(previewSequence("jan 2 3 and 10", context()).kind, "invalid");
-	const es = previewPropertyDates("en 2028 10 de febrero y 14 a 16", context({ options: { ...options, languages: ["es"] } }));
+	for (const query of ["Feb 30 and 3", "jan 2 and", "jan 2 and junk", "jan 2 and 32"]) assert.equal(previewSequence(query, context()).kind, "invalid", query);
+	const es = previewSequence("en 2028 10 de febrero y 14 a 16", context({ options: { ...options, languages: ["es"] } }));
 	assert.deepEqual(es.kind === "dates" && es.notes.map((note) => note.name), ["2028-02-10", "2028-02-14", "2028-02-15", "2028-02-16"]);
-	assert.deepEqual(previewPropertyDates("Jan 1 to Dec 31 and Jan 2 to Dec 31", context()), {
+	assert.deepEqual(previewSequence("Jan 1 to Dec 31 and Jan 2 to Dec 31", context()), {
 		kind: "invalid", text: "This makes more than 366 dates. Shorten the range or sequence.",
 	});
-	const ordinary = previewSequence("jan 2", context());
-	assert.equal(ordinary.kind === "dates" && ordinary.notes[0].name, "2026-01-02");
+});
+
+test("inline mentions and the one-date picker use the same next named date", () => {
+	const ctx = context({ now: moment("2026-11-28", "YYYY-MM-DD") });
+	for (const [text, expected] of [["@feb 17", ["2027-02-17"]], ["@feb 17 2026", ["2026-02-17"]], ["@in 2028 feb 17 and mar 3", ["2028-02-17", "2028-03-03"]], ["@feb 17 and 19 to 20", ["2027-02-17", "2027-02-19", "2027-02-20"]]] as const) {
+		const active = activeMentionAt(text, [{ trigger: "@" }]);
+		assert.ok(active);
+		const query = active.match.query;
+		for (let end = 1; end <= query.length; end++) {
+			const prefix = query.slice(0, end);
+			assert.equal(isDeadEnd(prefix, (candidate) => mayStillMatch(candidate, ctx)), false, prefix);
+		}
+		const rows = buildRows(query, ctx);
+		assert.deepEqual(rows[0]?.notes.map((note) => note.name), expected);
+		assert.equal(singleNoteRows(rows).length, expected.length === 1 ? 1 : 0);
+	}
 });

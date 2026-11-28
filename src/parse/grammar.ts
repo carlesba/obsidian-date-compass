@@ -1,4 +1,4 @@
-import type { Category, Element, Language, Part, ParsedNode, Shape, Token } from "./types.ts";
+import type { CalendarList, Category, Element, Language, MeaningType, Part, ParsedNode, Shape, Token } from "./types.ts";
 
 export interface Match {
 	language: string;
@@ -16,14 +16,22 @@ function phraseShapes(language: Language): Shape[] {
 }
 
 export function parseTokens(tokens: Token[], grammar: Grammar): Match[] {
-	return [grammar.shared, ...grammar.languages].flatMap((language) =>
+	const matches = [grammar.shared, ...grammar.languages].flatMap((language) =>
 		phraseShapes(language)
 			.flatMap((shape) => matchShape(tokens, 0, shape, language, grammar))
 			.filter((match) => match.end === tokens.length),
 	);
+	if (matches.length > 0 || !mayContainCalendarDate(tokens)) return matches;
+	for (const language of grammar.languages) {
+		const node = calendarList(tokens, language, grammar);
+		if (node) return [{ language: language.id, end: tokens.length, node }];
+	}
+	return matches;
 }
 
 export function needsMoreTokens(tokens: Token[], grammar: Grammar): boolean {
+	const nextDay: Token = { text: "1", alternatives: [{ language: grammar.shared.id, meaning: { type: "number", digits: 1, value: 1 } }] };
+	if (mayContainCalendarDate(tokens) && grammar.languages.some((language) => calendarList([...tokens, nextDay], language, grammar))) return true;
 	return [grammar.shared, ...grammar.languages].some((language) =>
 		phraseShapes(language).some((shape) => walkElements(tokens, 0, shape.elements, language, grammar).exhausted),
 	);
@@ -101,4 +109,45 @@ function matchElement(tokens: Token[], position: number, element: Element, langu
 		.map((alternative) => alternative.meaning)
 		.filter((meaning) => meaning.type === element.type && (element.test?.(meaning) ?? true))
 		.map((meaning) => ({ part: meaning, end: position + 1 }));
+}
+
+function mayContainCalendarDate(tokens: Token[]): boolean {
+	return tokens.some((token) => /^\d{4}$/.test(token.text) || token.alternatives.some(({ meaning }) => meaning.type === "month"));
+}
+
+function calendarList(tokens: Token[], language: Language, grammar: Grammar): CalendarList | undefined {
+	let position = 0;
+	const at = (type: MeaningType) => tokens[position]?.alternatives.some((alt) => (alt.language === language.id || alt.language === grammar.shared.id) && alt.meaning.type === type);
+	let fixedYear: number | undefined;
+	if (at("in")) {
+		position++;
+		if (!/^\d{4}$/.test(tokens[position]?.text ?? "")) return;
+		fixedYear = Number(tokens[position++].text);
+	}
+	const entries: CalendarList["entries"] = [];
+	let range = false;
+	while (position < tokens.length) {
+		const match = matchCategory(tokens, position, "date", language, grammar)
+			.filter(({ node }) => node.kind === "calendar")
+			.sort((a, b) => b.end - a.end)[0];
+		let month: number, day: number, year: number | undefined;
+		if (match?.node.kind === "calendar") {
+			({ month, day, year } = match.node);
+			position = match.end;
+		} else {
+			const previous = entries.at(-1);
+			if (!previous || !/^\d{1,2}$/.test(tokens[position].text)) return;
+			month = previous.month;
+			day = Number(tokens[position++].text);
+		}
+		entries.push({ month, day, year, range });
+		if (position === tokens.length) return entries.length > 1 || fixedYear !== undefined ? { kind: "calendarList", entries, year: fixedYear } : undefined;
+		if (range && at("rangeJoin")) return;
+		range = at("rangeJoin");
+		if (range) position++;
+		else {
+			if (tokens[position].text === ",") position++;
+			if (at("and")) position++;
+		}
+	}
 }

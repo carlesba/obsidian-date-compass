@@ -1,6 +1,5 @@
 import { addDays, addUnits, civilOf, daysBetween, daysInMonth, isoDate, isValidDate, weekdayOf, type CivilDate } from "./calendar.ts";
-import { isDateNode } from "./shape.ts";
-import type { CountNode, DateNode, EveryNode, Outcome, ParseOptions, ParsedNode, PeriodNode, RangeNode, Span, Unit, Weekday, WeekdayWhich, WithinNode } from "./types.ts";
+import type { CalendarList, CountNode, DateNode, EveryNode, Outcome, ParseOptions, ParsedNode, PeriodNode, RangeNode, Span, Unit, Weekday, WeekdayWhich, WithinNode } from "./types.ts";
 
 export const SEQUENCE_LIMIT = 366;
 
@@ -11,6 +10,8 @@ export function resolve(node: ParsedNode, now: Date, options: ParseOptions): Out
 			const span = resolvePeriod(node, today, options);
 			return span && { kind: "single", span };
 		}
+		case "calendarList":
+			return resolveCalendarList(node, today);
 		case "range":
 			return resolveRange(node, today, options);
 		case "count":
@@ -69,7 +70,10 @@ function resolveRange(node: RangeNode, today: CivilDate, options: ParseOptions):
 	}
 	const from = resolveDate(node.from, today, options);
 	if (!from) return undefined;
-	const to = isDateNode(node.to) && node.to.kind === "weekday" && node.to.which === "bare" ? resolveWeekday(node.to.day, "bare", from, options) : resolveDate(node.to, today, options);
+	let to: CivilDate | undefined;
+	if (node.from.kind === "calendar" && node.to.kind === "calendar") to = namedDate(node.to.month, node.to.day, from, node.to.year ?? node.from.year, true);
+	else if (node.to.kind === "weekday" && node.to.which === "bare") to = resolveWeekday(node.to.day, "bare", from, options);
+	else to = resolveDate(node.to, today, options);
 	if (!to) return undefined;
 	const [first, last] = ordered(from, to);
 	if (daysBetween(first, last) + 1 > SEQUENCE_LIMIT) return { kind: "tooManyItems", limit: SEQUENCE_LIMIT };
@@ -160,7 +164,7 @@ export function resolveDate(node: DateNode, today: CivilDate, options: ParseOpti
 		case "weekday":
 			return resolveWeekday(node.day, node.which, today, options);
 		case "calendar":
-			return calendarDate(node.year ?? today.year, node.month, node.day);
+			return namedDate(node.month, node.day, today, node.year, false);
 		case "numeric": {
 			const [day, month] = options.dayMonthOrder === "dayMonth" ? [node.first, node.second] : [node.second, node.first];
 			return calendarDate(node.year ?? today.year, month, day);
@@ -269,4 +273,38 @@ function periodEnd(unit: Unit, start: CivilDate): CivilDate {
 		case "year":
 			return { year: start.year, month: 12, day: 31 };
 	}
+}
+
+function namedDate(month: number, day: number, anchor: CivilDate, fixedYear: number | undefined, followsDate: boolean): CivilDate | undefined {
+	let year: number = fixedYear ?? anchor.year;
+	if (fixedYear === undefined) {
+		if (month < anchor.month || (!followsDate && month === anchor.month && day < anchor.day)) year++;
+		if (month === 2 && day === 29) for (let skip = 0; skip < 8 && !isValidDate(year, month, day); skip++) year++;
+	}
+	return calendarDate(year, month, day);
+}
+
+function resolveCalendarList(node: CalendarList, today: CivilDate): Outcome | undefined {
+	const spans: Span[] = [];
+	let previous: CivilDate | undefined;
+	let fixedYear = node.year;
+	for (const { month, day, year, range } of node.entries) {
+		if (year !== undefined && fixedYear !== undefined && fixedYear !== year) return;
+		fixedYear = year ?? fixedYear;
+		const date = namedDate(month, day, previous ?? today, fixedYear, previous !== undefined);
+		if (!date) return;
+		let first = date, count = 1;
+		if (range && previous) {
+			spans.pop();
+			const distance = daysBetween(previous, date);
+			first = distance < 0 ? date : previous;
+			count = Math.abs(distance) + 1;
+		}
+		if (spans.length + count > SEQUENCE_LIMIT) return { kind: "tooManyItems", limit: SEQUENCE_LIMIT };
+		for (let offset = 0; offset < count; offset++) {
+			spans.push(daySpan(offset === 0 ? first : addDays(first, offset)));
+		}
+		previous = date;
+	}
+	return spans.length === 1 ? { kind: "single", span: spans[0] } : sequenceOf(spans);
 }

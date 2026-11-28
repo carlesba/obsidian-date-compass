@@ -147,7 +147,7 @@ const ranges: Row[] = [
 	{ input: "de lunes a viernes", expected: dayRun("2026-11-23", 5) },
 	{ input: "del viernes al lunes", expected: dayRun("2026-11-20", 4) },
 	{ input: "del viernes a hoy", expected: todayToFriday },
-	{ input: "del 3 de diciembre al 20 de noviembre", expected: dayRun("2026-11-20", 14) },
+	{ input: "del 3 de diciembre al 20 de noviembre", expected: dayRun("2026-12-03", 353) },
 	{ input: "los próximos 5 días", expected: dayRun("2026-11-17", 5) },
 	{ input: "próximos cinco días", expected: dayRun("2026-11-17", 5) },
 	{ input: "los últimos 3 días", expected: dayRun("2026-11-15", 3) },
@@ -237,8 +237,8 @@ test("words of either language parse when both are enabled", () => {
 });
 
 test("a word meaning the same in both languages gives one interpretation", () => {
-	assert.deepEqual(languagesAndResults("3 nov", ["en", "es"]), [["en", day("2026-11-03")]]);
-	assert.deepEqual(languagesAndResults("3 nov", ["es", "en"]), [["es", day("2026-11-03")]]);
+	assert.deepEqual(languagesAndResults("3 nov", ["en", "es"]), [["en", day("2027-11-03")]]);
+	assert.deepEqual(languagesAndResults("3 nov", ["es", "en"]), [["es", day("2027-11-03")]]);
 });
 
 function completionsOf(input: string, languages: string[]): Array<[string, string[]]> {

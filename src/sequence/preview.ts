@@ -1,10 +1,9 @@
 import type { Moment } from "moment";
 import type { Editor, EditorPosition } from "obsidian";
 import { t } from "../i18n/index.ts";
-import { propertyDates } from "./propertyDates.ts";
-import { SEQUENCE_LIMIT, parseWithRefusals } from "../parse/index.ts";
+import { parseWithRefusals } from "../parse/index.ts";
 import type { Analysis, ParseOptions } from "../parse/index.ts";
-import { PHRASE_PARSER, buildRows, notesOf, noteCount, rangeDescription, rowLabel } from "../mentions/rows.ts";
+import { PHRASE_PARSER, buildRows, noteCount, rangeDescription, rowLabel } from "../mentions/rows.ts";
 import type { DateRow, NoteRef, RowContext } from "../mentions/rows.ts";
 import { insertionText } from "../insertion/render.ts";
 import type { LinkSeparator } from "../insertion/linkStyle.ts";
@@ -23,14 +22,6 @@ export function previewSequence(query: string, context: SequenceContext): Sequen
 	const row = buildRows(text, context).find((candidate) => candidate.source === "interpretation");
 	if (row) return { kind: "dates", notes: row.notes, text: previewLabel(row, context.now) };
 	return { kind: "invalid", text: invalidReason(text, context) };
-}
-
-export function previewPropertyDates(query: string, context: SequenceContext): SequencePreview {
-	const spans = propertyDates(query, context.now.toDate(), context.options);
-	if (!spans) return previewSequence(query, context);
-	if (spans === "tooMany") return { kind: "invalid", text: t("sequenceTooLong", { limit: SEQUENCE_LIMIT }) };
-	const notes = notesOf(spans, context);
-	return notes ? { kind: "dates", notes, text: previewLabel({ notes }, context.now) } : { kind: "invalid", text: t("sequencePeriodOff") };
 }
 
 function previewLabel(row: Pick<DateRow, "notes">, now: Moment): string {

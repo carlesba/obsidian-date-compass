@@ -54,7 +54,8 @@ const table: Row[] = [
 
 const variants: Row[] = [
 	{ input: "fri to today", unit: "day", starts: todayToFriday },
-	{ input: "dec 3 to nov 20", unit: "day", starts: days("2026-11-20", 14) },
+	{ input: "dec 3 to nov 20", unit: "day", starts: days("2026-12-03", 353) },
+	{ input: "dec 3 2026 to nov 20", unit: "day", starts: days("2026-11-20", 14) },
 	{ input: "2026-11-20 - 2026-11-17", unit: "day", starts: todayToFriday },
 	{ input: "W50 to W48", unit: "week", starts: ["2026-11-23", "2026-11-30", "2026-12-07"], options: MONDAY },
 	{ input: "W50 to W48", unit: "week", starts: ["2026-11-22", "2026-11-29", "2026-12-06"], options: SUNDAY },

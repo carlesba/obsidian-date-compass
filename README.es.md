@@ -44,7 +44,7 @@ significados y eliges tú, con el primer idioma de la lista arriba: `mar` es mar
 | `3daysago`, `3d ago`, `-3d` | 14 nov |
 | `in a week`, `+1w`, `1 week`, `in 2 weeks` | 24 nov, 24 nov, 24 nov, 1 dic |
 | `in 40 days`, `40d` | 27 dic |
-| `dec 3`, `3 dec`, `december 3rd`, `2026-12-03` | 3 dic; una fecha sin año es del año actual |
+| `dec 3`, `3 dec`, `december 3rd`, `2026-12-03` | 3 dic; si escribes el mes con palabras y omites el año, se elige la próxima vez que llegue esa fecha, incluido hoy |
 | `3/12` | 3 dic (ver **Leer fechas escritas como**) |
 | `this week`, `next week`, `last week`, `W50`, `2026-W48` | notas semanales 2026-W47, W48, W46, W50, W48 |
 | `week of dec 3` | la nota semanal que contiene el 3 dic: 2026-W49 |

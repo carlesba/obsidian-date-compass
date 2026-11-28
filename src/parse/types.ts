@@ -85,7 +85,13 @@ export interface WeekdaysNode {
 
 export type SequenceNode = RangeNode | CountNode | EveryNode | WithinNode;
 
-export type ParsedNode = DateNode | PeriodNode | SequenceNode | WeekdaysNode;
+export interface CalendarList {
+	kind: "calendarList";
+	year?: number;
+	entries: { month: number; day: number; year?: number; range: boolean }[];
+}
+
+export type ParsedNode = CalendarList | DateNode | PeriodNode | SequenceNode | WeekdaysNode;
 
 export type Category = "date" | "period" | "sequence" | "weekdays";
 
