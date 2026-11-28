@@ -9,7 +9,7 @@ import { previewSequence } from "../src/sequence/preview.ts";
 import type { SequenceContext } from "../src/sequence/preview.ts";
 import { linkTarget } from "../src/insertion/property.ts";
 import { defaultLinkStyle } from "../src/insertion/linkStyle.ts";
-import { commandName, commandWarning, mergeCommands, newCommand, presetCommands, questionOf } from "../src/commands/settings.ts";
+import { commandName, commandWarning, duplicateCommand, mergeCommands, newCommand, presetCommands, questionOf } from "../src/commands/settings.ts";
 import { effectiveMode, propertyKind, valueToWrite, writeToFrontmatter } from "../src/commands/value.ts";
 import { propertyWidgetOf } from "../src/commands/propertyType.ts";
 import { PaletteCommands, paletteCommands } from "../src/commands/palette.ts";
@@ -65,6 +65,16 @@ test("no stored commands gives the presets, an empty list stays empty, unknown k
 	assert.deepEqual(mergeCommands([]), []);
 	const [command] = mergeCommands([{ id: "x", name: "X", property: "p", asks: "date", link: false, extra: 1, inputs: "junk" }, "broken", 3]);
 	assert.deepEqual(command, { ...STYLE, id: "x", name: "X", destination: "property", property: "p", mode: "add", asks: "date", link: false });
+});
+
+test("duplicating a command preserves its options and gives the copy an independent identity and targets", () => {
+	const [original] = mergeCommands([{ ...SET_REMINDERS, id: "command-1", targets: ["week"], template: "Due {{link}}", separator: "lines", linkPath: "fullPath" }]);
+	const copy = duplicateCommand([original], original);
+	assert.notEqual(copy.id, original.id);
+	assert.deepEqual(copy, { ...original, id: copy.id, name: `${original.name} copy` });
+	assert.deepEqual(mergeCommands([original, copy]), [original, copy]);
+	copy.targets.push("month");
+	assert.deepEqual(original.targets, ["week"]);
 });
 
 test("stored ids are kept unique, and loading what was saved changes nothing", () => {

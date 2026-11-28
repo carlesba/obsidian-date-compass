@@ -1,7 +1,7 @@
 import type { SettingDefinitionList, SettingDefinitionRender } from "obsidian";
 import { t, translatedLabels } from "../i18n/index.ts";
 import type { TranslationKey } from "../i18n/index.ts";
-import { commandName, commandWarning, newCommand } from "../commands/settings.ts";
+import { commandName, commandWarning, duplicateCommand, newCommand } from "../commands/settings.ts";
 import type { AskKind, CommandDestination, DateCommand, WriteMode } from "../commands/settings.ts";
 import type { LinkStyleField } from "../insertion/linkStyle.ts";
 import { commandKey, commandKeyPrefix } from "./controlKeys.ts";
@@ -73,7 +73,7 @@ function commandsList(commands: DateCommand[], context: CommandsPageContext): Se
 		type: "list",
 		heading: t("commandsList"),
 		emptyState: t("noCommandsYet"),
-		items: commands.map((command) => commandRow(command, context)),
+		items: commands.map((_, index) => commandRow(commands, index, context)),
 		onReorder: (from, to) => void context.change(() => moveEntry(commands, from, to)),
 		onDelete: (index) => void context.change(() => commands.splice(index, 1)),
 		addItem: {
@@ -92,7 +92,8 @@ export function commandSummary(command: DateCommand): string {
 	return t(SUMMARIES[command.mode], { property: command.property.trim(), asks });
 }
 
-function commandRow(command: DateCommand, context: CommandsPageContext): SettingDefinitionRender {
+function commandRow(commands: DateCommand[], index: number, context: CommandsPageContext): SettingDefinitionRender {
+	const command = commands[index];
 	return {
 		name: commandName(command),
 		desc: commandWarning(command) ?? commandSummary(command),
@@ -105,6 +106,15 @@ function commandRow(command: DateCommand, context: CommandsPageContext): Setting
 					.setTooltip(t("editCommand"))
 					.onClick(() => context.openPage(commandPageId(command)))
 					.extraSettingsEl.addClass(LIST_ROW_EDIT_CLASS),
+			);
+			setting.addExtraButton((button) =>
+				button
+					.setIcon("copy")
+					.setTooltip(t("duplicateCommand"))
+					.onClick(() => {
+						const copy = duplicateCommand(commands, command);
+						void context.change(() => commands.splice(index + 1, 0, copy)).then(() => context.openPage(commandPageId(copy)));
+					}),
 			);
 			return leadWithListControls(setting);
 		},

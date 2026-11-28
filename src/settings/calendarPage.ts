@@ -293,7 +293,7 @@ function decoratorRow(decorators: DotDecorator[], index: number, context: Calend
 					.setIcon("copy")
 					.setTooltip(t("duplicateDots"))
 					.onClick(() => {
-						const copy = duplicateDecorator(decorators, decorator, t("dotsCopyName", { name: decoratorName(decorator) }));
+						const copy = duplicateDecorator(decorators, decorator, t("entryCopyName", { name: decoratorName(decorator) }));
 						void context.change(() => decorators.splice(index + 1, 0, copy)).then(() => context.openPage(decoratorPageId(copy)));
 					}),
 			);

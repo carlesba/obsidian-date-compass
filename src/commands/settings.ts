@@ -69,6 +69,10 @@ export function newCommand(commands: readonly DateCommand[], now: number = Date.
 	return { ...defaultLinkStyle(), id: freeId(commands, `${COMMAND_ID_PREFIX}-${now.toString(36)}`), name: "", destination: "property", property: "", mode: "add", asks: "dates", link: true };
 }
 
+export function duplicateCommand(commands: readonly DateCommand[], original: DateCommand): DateCommand {
+	return { ...structuredClone(original), id: freeId(commands, COMMAND_ID_PREFIX), name: t("entryCopyName", { name: commandName(original) }) };
+}
+
 export function commandName(command: DateCommand): string {
 	return command.name.trim() === "" ? t("untitledCommand") : command.name.trim();
 }
