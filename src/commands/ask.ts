@@ -10,6 +10,7 @@ import type { DateCompassSettings } from "../settings.ts";
 import { obsidianRowContext } from "../obsidianParseOptions.ts";
 import { commandWarning, effectiveCommand, presetsToWrite } from "./settings.ts";
 import { presetNotes } from "./presets.ts";
+import { PERIODS } from "../dateNotes/periods.ts";
 import type { DateCommand } from "./settings.ts";
 import { datesQuestionFor, pickerTextFor } from "./pickerText.ts";
 import { propertyWidgetOf } from "./propertyType.ts";
@@ -31,7 +32,7 @@ function writeOf(question: Question, answer: CommandAnswer): CommandWrite {
 
 function ask(app: App, settings: () => DateCompassSettings, question: Question): Promise<CommandAnswer | undefined> {
 	const { command, target, kind } = question;
-	if (command.source === "preset") return Promise.resolve({ notes: presetNotes(presetsToWrite(command), obsidianRowContext(settings(), command.targets)), phrase: "", withAlias: false });
+	if (command.source === "preset") return Promise.resolve({ notes: presetNotes(presetsToWrite(command), obsidianRowContext(settings(), PERIODS)), phrase: "", withAlias: false });
 	const aliasOffered = offersAlias(command, target, kind);
 	return new Promise((resolve) => {
 		let settled = false;

@@ -299,15 +299,22 @@ La página de un comando tiene:
   - Añadir en una propiedad de texto con un solo valor agrega las fechas nuevas al texto, separadas
     por ", ", y omite la fecha que el texto ya tiene.
   - Añadir en una propiedad vacía o que no existe escribe lo mismo que Sustituir.
+- **Escribir cada fecha como**: solo con **En el cursor**. **Enlace** escribe cada fecha como un enlace y muestra justo debajo
+  **Ruta en cada enlace**. **Texto plano** escribe la fecha en el formato del tipo de propiedad,
+  leído al ejecutar el comando: `YYYY-MM-DD` para fecha, `YYYY-MM-DDTHH:mm` para fecha y hora, y el
+  nombre de la nota en los demás tipos. En el cuerpo de la nota es el nombre de la nota, o el texto
+  del enlace cuando lo pides. El texto plano en una propiedad no lleva texto de enlace, así que sus
+  ajustes de texto de enlace se ocultan.
 - **Fechas**: **Preguntar al ejecutar** pide las fechas como se describe abajo. **Predefinidas**
   escribe las fechas elegidas al momento, sin cuadro, contadas desde el día en que se ejecuta el
   comando: Ayer, Hoy, Mañana, y la semana, el mes, el trimestre y el año pasados, actuales y que
   vienen. Una propiedad **Fecha** o **Enlace a una nota de fecha** tiene un selector **Fecha
   predefinida**. Una propiedad **Lista de enlaces**, y un comando que escribe en el cursor, tiene una
-  lista **Fechas predefinidas**: **+** añade una fecha y ✕ quita una, dejando al menos una. Los
-  periodos de destino deciden qué nota escribe cada fecha, como con una frase escrita: con solo Día
-  como destino, Esta semana escribe la nota de hoy. Una fecha predefinida nunca lleva texto de
-  enlace, así que sus ajustes se ocultan.
+  lista **Fechas predefinidas**: **+** añade una fecha y ✕ quita una, dejando al menos una. Cada
+  fecha escribe la nota de su propio periodo, así que Esta semana escribe la nota semanal; un periodo
+  desactivado en Notas de fecha pasa a uno activado, como con una frase escrita. Una fecha
+  predefinida no necesita **Periodos de destino** ni lleva texto de enlace, así que esos ajustes se
+  ocultan.
 - **Qué pide**: solo con **En el cursor** y **Preguntar al ejecutar**. **Una fecha** admite una frase de una nota y muestra en su cuadro la pregunta «¿Qué
   fecha para {name}?» como texto de ayuda; en una propiedad muestra además, encima de los
   resultados, "La fecha se añadirá a la propiedad «{name}»." o "La fecha sustituirá el valor de la
@@ -319,13 +326,7 @@ La página de un comando tiene:
   fechas, y cancelar no cambia nada. En una propiedad dice "Las fechas se añadirán a la propiedad
   «{name}»." o "Las fechas sustituirán el valor de la propiedad «{name}»."; la frase dice sustituir
   en una propiedad de fecha o de fecha y hora. ⇧↵ en la lista de `@` abre este mismo cuadro.
-- **Escribir cada fecha como**: solo con **En el cursor**. **Enlace** escribe cada fecha como un enlace y muestra justo debajo
-  **Ruta en cada enlace**. **Texto plano** escribe la fecha en el formato del tipo de propiedad,
-  leído al ejecutar el comando: `YYYY-MM-DD` para fecha, `YYYY-MM-DDTHH:mm` para fecha y hora, y el
-  nombre de la nota en los demás tipos. En el cuerpo de la nota es el nombre de la nota, o el texto
-  del enlace cuando lo pides. El texto plano en una propiedad no lleva texto de enlace, así que sus
-  ajustes de texto de enlace se ocultan.
-- **Periodos de destino**: los periodos que acepta el comando, que se editan como en una mención. Las
+- **Periodos de destino**: solo con **Preguntar al ejecutar**. Los periodos que acepta el comando, que se editan como en una mención. Las
   frases fuera de ellos se trasladan a un destino, como se describe en
   [Frases fuera de los destinos](#frases-fuera-de-los-destinos).
 - **Texto alrededor de cada enlace** y **Entre varios enlaces**: solo con **En el cursor**, y valen

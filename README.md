@@ -287,14 +287,19 @@ A command page has:
   - Add on a text property that holds one value appends the new dates to the text, separated by
     ", ", and skips a date the text already has.
   - Add on an empty or missing property writes the same as Replace.
+- **Write each date as**: only for **At the cursor**. **Link** writes each date as a link, and shows **Path in each link** right
+  under it. **Plain text** writes the date in the format of the property type, read when the command
+  runs: `YYYY-MM-DD` for a date property, `YYYY-MM-DDTHH:mm` for date and time, and the note name for
+  any other type. In the note body it is the note name, or the link text when you ask for it. Plain
+  text in a property has no link text, so its link text settings are hidden.
 - **Dates**: **Ask when run** asks for the dates as described below. **Preset** writes the chosen
   dates straight away, with no box, counted from the day the command runs: Yesterday, Today,
   Tomorrow, and Last, This and Next week, month, quarter and year. A **Date** or **Link to a date
   note** property gets one **Preset date** select. A **List of links** property, and a command that
   writes at the cursor, gets a **Preset dates** list: **+** adds a date and ✕ removes one, keeping at
-  least one. The target periods decide which note each preset writes, as for a typed phrase: with
-  only Day as a target, This week writes today's note. A preset never gets link text, so the link
-  text settings are hidden.
+  least one. Each preset writes the note of its own period, so This week writes
+  the week note; a period turned off in Date notes moves to one that is on, as a typed phrase does.
+  A preset needs no **Target periods** and never gets link text, so those settings are hidden.
 - **What it asks for**: only for **At the cursor** with **Ask when run**. **One date** takes a phrase for one note and shows its question, "Which date
   for {name}?", as the box's placeholder; for a property it also shows "The date will be added to the
   property {name}." or "The date will replace the value of the property {name}." above the results,
@@ -305,12 +310,7 @@ A command page has:
   added to the property {name}." or "Dates will replace the value of the property {name}."; the
   sentence says replace for a date or date and time property. Shift+Enter in the `@` list opens this
   same box.
-- **Write each date as**: only for **At the cursor**. **Link** writes each date as a link, and shows **Path in each link** right
-  under it. **Plain text** writes the date in the format of the property type, read when the command
-  runs: `YYYY-MM-DD` for a date property, `YYYY-MM-DDTHH:mm` for date and time, and the note name for
-  any other type. In the note body it is the note name, or the link text when you ask for it. Plain
-  text in a property has no link text, so its link text settings are hidden.
-- **Target periods**: the periods the command accepts, edited as in a mention. Phrases outside them
+- **Target periods**: only with **Ask when run**. The periods the command accepts, edited as in a mention. Phrases outside them
   move to a target, as described under [Phrases outside the targets](#phrases-outside-the-targets).
 - **Text around each link** and **Between several links**: only for **At the cursor**, and they apply
   in the note body only; a property gets the link alone. A single date is always a bare link, never

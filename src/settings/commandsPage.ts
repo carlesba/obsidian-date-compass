@@ -63,11 +63,11 @@ const LINK_STYLE_FIELDS_BY_DESTINATION: Record<CommandDestination, Record<WriteA
 	cursor: { link: ["targets", "template", "separator", "aliasShape", "aliasFormat"], text: ["targets", "template", "separator", "aliasShape", "aliasFormat"] },
 };
 
-const ALIAS_FIELDS: readonly LinkStyleField[] = ["aliasShape", "aliasFormat"];
+const FIELDS_A_PRESET_IGNORES: readonly LinkStyleField[] = ["targets", "aliasShape", "aliasFormat"];
 
 function linkStyleFieldsOf(command: DateCommand): readonly LinkStyleField[] {
 	const fields = LINK_STYLE_FIELDS_BY_DESTINATION[command.destination][command.link ? "link" : "text"];
-	return command.source === "preset" ? fields.filter((field) => !ALIAS_FIELDS.includes(field)) : fields;
+	return command.source === "preset" ? fields.filter((field) => !FIELDS_A_PRESET_IGNORES.includes(field)) : fields;
 }
 
 const SUMMARIES: Record<WriteMode, TranslationKey> = {
@@ -201,11 +201,11 @@ function commandPage(stored: DateCommand, context: CommandsPageContext): Identif
 								...(command.propertyType === "links" ? [{ name: t("commandMode"), desc: t("commandModeDesc"), control: { type: "dropdown" as const, key: commandKey(command.id, "mode"), options: translatedLabels(MODE_LABELS) } }] : []),
 							]
 						: []),
+					...(writesToProperty ? [] : [{ name: t("commandLink"), desc: t("commandLinkDesc"), control: { type: "dropdown" as const, key: commandKey(command.id, "link"), options: translatedLabels(WRITE_AS_LABELS) } }]),
+					...(command.link && linkPath ? [linkPath] : []),
 					{ name: t("commandSource"), desc: t("commandSourceDesc"), control: { type: "dropdown", key: commandKey(command.id, "source"), options: translatedLabels(DATE_SOURCE_LABELS) } },
 					...(asks && !writesToProperty ? [{ name: t("commandAsks"), desc: t("commandAsksDesc"), control: { type: "dropdown" as const, key: commandKey(command.id, "asks"), options: translatedLabels(ASK_LABELS) } }] : []),
 					...(!asks && !many ? [presetSelect(command)] : []),
-					...(writesToProperty ? [] : [{ name: t("commandLink"), desc: t("commandLinkDesc"), control: { type: "dropdown" as const, key: commandKey(command.id, "link"), options: translatedLabels(WRITE_AS_LABELS) } }]),
-					...(command.link && linkPath ? [linkPath] : []),
 				],
 			},
 			...(!asks && many ? [presetList(command, context)] : []),

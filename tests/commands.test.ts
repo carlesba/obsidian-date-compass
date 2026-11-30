@@ -232,8 +232,8 @@ test("each command has one page with all its fields and nothing nests below it",
 	const page = commandsPage(pageContext(settings));
 	const [, hidden] = (page.items ?? []) as unknown as [unknown, { items: { id: string; items: unknown[] }[] }];
 	assert.equal(hidden.items.length, 3);
-	assert.deepEqual(controlKeysOf(hidden.items[1].items), ["name", "destination", "property", "propertyType", "mode", "source", "linkPath", "aliasShape"].map((field) => `commands/set-dates/${field}`));
-	assert.deepEqual(controlKeysOf(hidden.items[0].items), ["name", "destination", "source", "asks", "link", "linkPath", "template", "separator", "aliasShape"].map((field) => `commands/insert-dates/${field}`));
+	assert.deepEqual(controlKeysOf(hidden.items[1].items), ["name", "destination", "property", "propertyType", "mode", "linkPath", "source", "aliasShape"].map((field) => `commands/set-dates/${field}`));
+	assert.deepEqual(controlKeysOf(hidden.items[0].items), ["name", "destination", "link", "linkPath", "source", "asks", "template", "separator", "aliasShape"].map((field) => `commands/insert-dates/${field}`));
 	assert.equal(pagePath([{ type: "group", items: [page] }], "command-set-reminders")?.join("/"), "commands/command-set-reminders");
 	assert.equal(pagePath([page], "nowhere"), undefined);
 });

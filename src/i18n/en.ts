@@ -160,7 +160,7 @@ export const en = {
 	dateSourceAsk: "Ask when run",
 	dateSourcePreset: "Preset",
 	commandPreset: "Preset date",
-	commandPresetDesc: "The date the command writes. The target periods decide which note it links to.",
+	commandPresetDesc: "The date the command writes, as the note of its own period: Today is a day note, This week a week note.",
 	commandPresets: "Preset dates",
 	addPreset: "Add date",
 	everyPresetListed: "Every preset date is already listed.",

@@ -162,7 +162,7 @@ export const es: Translation = {
 	dateSourceAsk: "Preguntar al ejecutar",
 	dateSourcePreset: "Predefinidas",
 	commandPreset: "Fecha predefinida",
-	commandPresetDesc: "La fecha que escribe el comando. Los periodos de destino deciden a qué nota enlaza.",
+	commandPresetDesc: "La fecha que escribe el comando, como la nota de su propio periodo: Hoy es una nota diaria, Esta semana una nota semanal.",
 	commandPresets: "Fechas predefinidas",
 	addPreset: "Añadir fecha",
 	everyPresetListed: "Todas las fechas predefinidas ya están en la lista.",

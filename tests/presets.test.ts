@@ -4,6 +4,7 @@ import { moment } from "./moment.ts";
 import { dateNotesWithoutQuarter, propertyCommand, settingsWithPropertyCommands } from "./fixtures.ts";
 import type { ParseOptions } from "../src/parse/index.ts";
 import type { RowContext } from "../src/mentions/rows.ts";
+import { PERIODS } from "../src/dateNotes/periods.ts";
 import { PRESET_DATES, addPresetDate, presetNotes, removePresetDate, validPresetDates } from "../src/commands/presets.ts";
 import { effectiveCommand, mergeCommands, presetsToWrite, propertyTypeOfWidget } from "../src/commands/settings.ts";
 import type { DateCommand } from "../src/commands/settings.ts";
@@ -31,9 +32,9 @@ test("every preset date resolves to its note, whatever parser languages are on",
 	for (const preset of PRESET_DATES) assert.equal(names([preset], ["day"]).length, 1, preset);
 });
 
-test("the target periods decide which note a preset date writes, and repeated notes are written once", () => {
-	assert.deepEqual(names(["thisWeek"], ["day"]), ["2026-11-20"]);
-	assert.deepEqual(names(["nextWeek"], ["day"]), ["2026-11-27"]);
+test("a preset date writes the note of its own period, moving off a period turned off in Date notes", () => {
+	assert.deepEqual(names(["today", "thisWeek", "thisMonth", "thisYear"], [...PERIODS]), ["2026-11-20", "2026-W47", "2026-11", "2026"]);
+	assert.deepEqual(names(["thisQuarter"], [...PERIODS]), ["2026"]);
 	assert.deepEqual(names(["today", "thisWeek", "thisMonth"], ["day"]), ["2026-11-20"]);
 });
 
@@ -134,17 +135,17 @@ const namesOf = (items: readonly ItemLike[]): string[] => items.flatMap((item) =
 test("a preset command hides what it asks for and shows one preset select for a single-value property", () => {
 	const settings = settingsWithPropertyCommands();
 	Object.assign(settings.commands[1], { source: "preset", propertyType: "date" });
-	assert.deepEqual(namesOf(pageOf(settings, 1)), ["Name", "Where it writes", "Property to set", "Property type", "Dates", "Preset date", "Target periods"]);
+	assert.deepEqual(namesOf(pageOf(settings, 1)), ["Name", "Where it writes", "Property to set", "Property type", "Dates", "Preset date"]);
 	Object.assign(settings.commands[1], { propertyType: "link" });
-	assert.deepEqual(namesOf(pageOf(settings, 1)), ["Name", "Where it writes", "Property to set", "Property type", "Dates", "Preset date", "Path in each link", "Target periods"]);
+	assert.deepEqual(namesOf(pageOf(settings, 1)), ["Name", "Where it writes", "Property to set", "Property type", "Path in each link", "Dates", "Preset date"]);
 });
 
 test("a preset command for a list of links or the cursor lists its preset dates with + and X", () => {
 	const settings = settingsWithPropertyCommands();
 	Object.assign(settings.commands[1], { source: "preset", presets: ["today", "nextWeek"] });
 	Object.assign(settings.commands[0], { source: "preset" });
-	assert.deepEqual(namesOf(pageOf(settings, 1)), ["Name", "Where it writes", "Property to set", "Property type", "When the property already has a value", "Dates", "Path in each link", "Preset dates", "Target periods"]);
-	assert.deepEqual(namesOf(pageOf(settings, 0)), ["Name", "Where it writes", "Dates", "Write each date as", "Path in each link", "Preset dates", "Target periods", "Text around each link", "Between several links"]);
+	assert.deepEqual(namesOf(pageOf(settings, 1)), ["Name", "Where it writes", "Property to set", "Property type", "When the property already has a value", "Path in each link", "Dates", "Preset dates"]);
+	assert.deepEqual(namesOf(pageOf(settings, 0)), ["Name", "Where it writes", "Write each date as", "Path in each link", "Dates", "Preset dates", "Text around each link", "Between several links"]);
 	const written: [string, unknown][] = [];
 	const list = pageOf(settings, 1, written).find((item) => item.heading === "Preset dates");
 	assert.deepEqual(list?.items?.map((item) => item.name), ["Today", "Next week"]);
