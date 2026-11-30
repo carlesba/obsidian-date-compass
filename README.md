@@ -248,8 +248,8 @@ backtick or brackets that pair up, so check those yourself.
 A command asks for a date or dates, or uses preset ones such as today or next week, and writes them
 to the current note. Every command appears in the
 command palette as "Date Compass: *name*". Settings → **Commands** lists them. Each row has a pencil
-that edits it, a handle to drag it into a new order and a ✕ that deletes it, and **+** adds a blank
-command and opens its page. A command that writes to a property is not offered until it has a
+that edits it, a handle to drag it into a new order, a copy button that duplicates it right below
+and opens the copy, and a ✕ that deletes it, and **+** adds a blank command and opens its page. A command that writes to a property is not offered until it has a
 property.
 
 ### The preset

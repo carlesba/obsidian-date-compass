@@ -256,8 +256,8 @@ el acento grave o los corchetes que se emparejan, así que compruébalos tú.
 Un comando pide una fecha o fechas, o usa fechas predefinidas como hoy o la semana que viene, y las
 escribe en la nota actual. Cada comando aparece en la
 paleta de comandos como "Date Compass: *nombre*". Ajustes → **Comandos** los lista. Cada fila tiene
-un lápiz para editarlo, un asa para arrastrarlo a otro lugar y una ✕ que lo borra, y **+** añade un
-comando en blanco y abre su página. Un comando que escribe en una propiedad no se ofrece hasta que
+un lápiz para editarlo, un asa para arrastrarlo a otro lugar, un botón de copiar que lo duplica justo
+debajo y abre la copia, y una ✕ que lo borra, y **+** añade un comando en blanco y abre su página. Un comando que escribe en una propiedad no se ofrece hasta que
 tiene una propiedad.
 
 ### El comando predefinido
