@@ -7,11 +7,13 @@ import type { LinkBuilders } from "../insertion/linksToWrite.ts";
 import { DatesModal } from "../sequence/modal.ts";
 import { insertLinks } from "../sequence/preview.ts";
 import type { DateCompassSettings } from "../settings.ts";
-import { commandWarning } from "./settings.ts";
+import { obsidianRowContext } from "../obsidianParseOptions.ts";
+import { commandWarning, effectiveCommand, presetsToWrite } from "./settings.ts";
+import { presetNotes } from "./presets.ts";
 import type { DateCommand } from "./settings.ts";
 import { datesQuestionFor, pickerTextFor } from "./pickerText.ts";
 import { propertyWidgetOf } from "./propertyType.ts";
-import { propertyKind, writeToFrontmatter } from "./value.ts";
+import { kindOfPropertyType, propertyKind, writeToFrontmatter } from "./value.ts";
 import type { PropertyKind } from "./value.ts";
 import { aliasChosen, aliasedPropertyLink, cursorTarget, offersAlias, propertyTarget, textsToWrite } from "./write.ts";
 import type { CommandAnswer, CommandWrite, WriteTarget } from "./write.ts";
@@ -29,6 +31,7 @@ function writeOf(question: Question, answer: CommandAnswer): CommandWrite {
 
 function ask(app: App, settings: () => DateCompassSettings, question: Question): Promise<CommandAnswer | undefined> {
 	const { command, target, kind } = question;
+	if (command.source === "preset") return Promise.resolve({ notes: presetNotes(presetsToWrite(command), obsidianRowContext(settings(), command.targets)), phrase: "", withAlias: false });
 	const aliasOffered = offersAlias(command, target, kind);
 	return new Promise((resolve) => {
 		let settled = false;
@@ -75,14 +78,15 @@ export function canRunPropertyCommand(app: App): boolean {
 	return app.workspace.getActiveViewOfType(MarkdownView)?.file != null;
 }
 
-export async function runPropertyCommand(app: App, settings: () => DateCompassSettings, command: DateCommand): Promise<void> {
+export async function runPropertyCommand(app: App, settings: () => DateCompassSettings, stored: DateCommand): Promise<void> {
+	const command = effectiveCommand(stored);
 	const view = app.workspace.getActiveViewOfType(MarkdownView);
 	const file = view?.file;
 	if (!view || !file) return;
 	if (commandWarning(command)) return;
 	const target = propertyTarget(command);
 	try {
-		const kind = propertyKind(propertyWidgetOf(app, target.property));
+		const kind = kindOfPropertyType(command.propertyType, propertyWidgetOf(app, target.property));
 		const question: Question = { command, target, kind, links: obsidianLinkBuilders(app, file.path, command.linkPath) };
 		const answer = await ask(app, settings, question);
 		if (!answer || answer.notes.length === 0) return;

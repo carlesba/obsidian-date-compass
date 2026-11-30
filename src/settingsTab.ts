@@ -4,7 +4,8 @@ import { t } from "./i18n/index.ts";
 import type { TranslationKey } from "./i18n/index.ts";
 import type DateCompassPlugin from "./main.ts";
 import type { ParserLanguage } from "./settings.ts";
-import { CALENDAR_VIEW_KEY, commandPageRefresh, decoratorPageRefresh, mentionKeyParts, periodKey, readControl, writeControl } from "./settings/controlKeys.ts";
+import { CALENDAR_VIEW_KEY, commandKeyParts, commandPageRefresh, decoratorPageRefresh, mentionKeyParts, periodKey, readControl, writeControl } from "./settings/controlKeys.ts";
+import { propertyTypeOfWidget } from "./commands/settings.ts";
 import type { MentionControlField, PageRefresh } from "./settings/controlKeys.ts";
 import { ResetSettingsModal } from "./settings/resetModal.ts";
 import { mismatchGroups, periodGroups, templateRunnerGroup, weekStartMismatchGroup } from "./settings/dateNotesPage.ts";
@@ -119,6 +120,7 @@ export class DateCompassSettingTab extends PluginSettingTab {
 						commands: () => this.plugin.settings.commands,
 						openPage: (pageId) => this.openPage(pageId),
 						change: (mutate) => this.changeEntries(mutate),
+						choose: (anchor, choices, pick) => this.choose(anchor, choices, pick),
 						ribbon: {
 							listed: () => this.plugin.settings.ribbonButtons,
 							source: () => this.plugin.settings,
@@ -284,6 +286,7 @@ export class DateCompassSettingTab extends PluginSettingTab {
 
 	async setControlValue(key: string, value: unknown): Promise<void> {
 		if (!writeControl(this.plugin.settings, key, value)) return;
+		this.fillPropertyTypeFromVault(key);
 		await this.plugin.saveSettings();
 		const mentionKey = mentionKeyParts(key);
 		if (mentionKey?.field === "trigger") this.showTriggerAfterTyping(mentionKey.mentionId);
@@ -293,7 +296,15 @@ export class DateCompassSettingTab extends PluginSettingTab {
 		else this.refreshCommandPage(commandPageRefresh(key) ?? decoratorPageRefresh(key));
 	}
 
-	private refreshCommandPage(refresh: PageRefresh | undefined): void {
+	private fillPropertyTypeFromVault(key: string): void {
+		const parts = commandKeyParts(key);
+		if (parts?.field !== "property") return;
+		const command = this.plugin.settings.commands.find((candidate) => candidate.id === parts.commandId);
+		const type = command && propertyTypeOfWidget(propertyTypesOf(this.app)[command.property.trim().toLowerCase()]);
+		if (command && type) command.propertyType = type;
+	}
+
+		private refreshCommandPage(refresh: PageRefresh | undefined): void {
 		if (refresh === "now") this.update();
 		else if (refresh === "afterTyping") this.updateAfterTyping();
 	}

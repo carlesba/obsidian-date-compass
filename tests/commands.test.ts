@@ -40,13 +40,13 @@ const [INSERT_DATES, ADD_DATES, SET_REMINDERS] = cursorAndPropertyCommands();
 
 test("the only preset is Insert dates at the cursor", () => {
 	assert.deepEqual(presetCommands(), [
-		{ ...STYLE, id: "insert-dates", name: "Insert dates", destination: "cursor", property: "", mode: "add", asks: "dates", link: true },
+		{ ...STYLE, id: "insert-dates", name: "Insert dates", destination: "cursor", property: "", propertyType: "links", mode: "add", source: "ask", asks: "dates", presets: ["today"], link: true },
 	]);
 	assert.deepEqual(mergeSettings({ weekStart: "monday" }).commands, presetCommands());
 });
 
 test("stored actions are ignored and commands that are not a list give the presets", () => {
-	const stored = [{ id: "old", name: "Old", property: "p", mode: "replace", asks: "date", link: false }];
+	const stored = [{ id: "old", name: "Old", property: "p", propertyType: "links", mode: "replace", source: "ask", asks: "date", presets: ["today"], link: false }];
 	assert.deepEqual(mergeSettings({ actions: stored }).commands, presetCommands());
 	assert.deepEqual(mergeSettings({ actions: stored, commands: "none" }).commands, presetCommands());
 	assert.deepEqual(mergeSettings({ actions: stored, commands: [] }).commands, []);
@@ -64,7 +64,7 @@ test("no stored commands gives the presets, an empty list stays empty, unknown k
 	assert.deepEqual(mergeCommands({ not: "a list" }), presetCommands());
 	assert.deepEqual(mergeCommands([]), []);
 	const [command] = mergeCommands([{ id: "x", name: "X", property: "p", asks: "date", link: false, extra: 1, inputs: "junk" }, "broken", 3]);
-	assert.deepEqual(command, { ...STYLE, id: "x", name: "X", destination: "property", property: "p", mode: "add", asks: "date", link: false });
+	assert.deepEqual(command, { ...STYLE, id: "x", name: "X", destination: "property", property: "p", propertyType: "links", mode: "add", source: "ask", asks: "date", presets: ["today"], link: false });
 });
 
 test("duplicating a command preserves its options and gives the copy an independent identity and targets", () => {
@@ -85,9 +85,9 @@ test("stored ids are kept unique, and loading what was saved changes nothing", (
 
 test("stored fields fall back field by field, the link style included", () => {
 	const [styled] = mergeCommands([{ id: "s", linkPath: "fullPath", targets: ["week", "decade"], separator: "tab", template: " " }]);
-	assert.deepEqual(styled, { ...STYLE, id: "s", name: "", destination: "property", property: "", mode: "add", asks: "dates", link: true, linkPath: "fullPath", targets: ["week"] });
+	assert.deepEqual(styled, { ...STYLE, id: "s", name: "", destination: "property", property: "", propertyType: "links", mode: "add", source: "ask", asks: "dates", presets: ["today"], link: true, linkPath: "fullPath", targets: ["week"] });
 	const [command] = mergeCommands([{ id: "p", asks: "dates", name: 3, enabled: "yes", property: null, link: "no" }]);
-	assert.deepEqual(command, { ...STYLE, id: "p", name: "", destination: "property", property: "", mode: "add", asks: "dates", link: true });
+	assert.deepEqual(command, { ...STYLE, id: "p", name: "", destination: "property", property: "", propertyType: "links", mode: "add", source: "ask", asks: "dates", presets: ["today"], link: true });
 });
 
 const kinds = ["date", "datetime", "other", "list"] as const;
@@ -194,7 +194,7 @@ test("the command controls read and write every field of a command and refuse ba
 	assert.equal(readControl(settings, key("destination")), "property");
 	assert.equal(writeControl(settings, key("destination"), "cursor"), true);
 	assert.equal(writeControl(settings, key("destination"), "clipboard"), false);
-	assert.deepEqual(settings.commands[1], { ...STYLE, id: "set-dates", name: "Mine", destination: "cursor", property: "when", mode: "replace", asks: "date", link: false });
+	assert.deepEqual(settings.commands[1], { ...STYLE, id: "set-dates", name: "Mine", destination: "cursor", property: "when", propertyType: "links", mode: "replace", source: "ask", asks: "date", presets: ["today"], link: false });
 	assert.equal(writeControl(settings, key("asks"), "periodicNote"), false);
 	assert.equal(writeControl(settings, key("mode"), "append"), false);
 	assert.equal(writeControl(settings, key("link"), false), false);
@@ -214,6 +214,7 @@ function pageContext(settings: DateCompassSettings): CommandsPageContext {
 		isEnabledInDateNotes: () => true,
 		chooseTarget: () => undefined,
 		notify: () => undefined,
+		choose: () => undefined,
 		ribbon: { listed: () => [], source: () => settings, appliesLive: () => true, change: () => undefined, choose: () => undefined, notify: () => undefined },
 	};
 }
@@ -231,8 +232,8 @@ test("each command has one page with all its fields and nothing nests below it",
 	const page = commandsPage(pageContext(settings));
 	const [, hidden] = (page.items ?? []) as unknown as [unknown, { items: { id: string; items: unknown[] }[] }];
 	assert.equal(hidden.items.length, 3);
-	assert.deepEqual(controlKeysOf(hidden.items[1].items), ["name", "destination", "property", "mode", "asks", "link", "linkPath", "aliasShape"].map((field) => `commands/set-dates/${field}`));
-	assert.deepEqual(controlKeysOf(hidden.items[0].items), ["name", "destination", "asks", "link", "linkPath", "template", "separator", "aliasShape"].map((field) => `commands/insert-dates/${field}`));
+	assert.deepEqual(controlKeysOf(hidden.items[1].items), ["name", "destination", "property", "propertyType", "mode", "source", "linkPath", "aliasShape"].map((field) => `commands/set-dates/${field}`));
+	assert.deepEqual(controlKeysOf(hidden.items[0].items), ["name", "destination", "source", "asks", "link", "linkPath", "template", "separator", "aliasShape"].map((field) => `commands/insert-dates/${field}`));
 	assert.equal(pagePath([{ type: "group", items: [page] }], "command-set-reminders")?.join("/"), "commands/command-set-reminders");
 	assert.equal(pagePath([page], "nowhere"), undefined);
 });
@@ -269,8 +270,8 @@ test("the command row says where it writes, whether it adds or sets, and what it
 });
 
 test("a command stored as disabled loads as a command and gets its command", () => {
-	const commands = mergeCommands([{ id: "x", name: "X", enabled: false, property: "p", mode: "add", asks: "date", link: false }]);
-	assert.deepEqual(commands, [{ ...STYLE, id: "x", name: "X", destination: "property", property: "p", mode: "add", asks: "date", link: false }]);
+	const commands = mergeCommands([{ id: "x", name: "X", enabled: false, property: "p", propertyType: "links", mode: "add", source: "ask", asks: "date", presets: ["today"], link: false }]);
+	assert.deepEqual(commands, [{ ...STYLE, id: "x", name: "X", destination: "property", property: "p", propertyType: "links", mode: "add", source: "ask", asks: "date", presets: ["today"], link: false }]);
 	assert.deepEqual(paletteCommands(commands).map((command) => command.name), ["X"]);
 });
 
@@ -403,12 +404,13 @@ test("a stored command with no mode adds, a stored mode is kept, and an unknown 
 	assert.equal(newCommand([]).mode, "add");
 });
 
-test("the command page offers Add and Replace right after the property", () => {
+test("the command page offers the property type and then Add and Replace right after the property", () => {
 	const settings = settingsWithPropertyCommands();
 	const page = commandsPage(pageContext(settings));
 	const [, hidden] = (page.items ?? []) as unknown as [unknown, { items: { items: { items: { name: string; control: { type: string; key: string; options?: Record<string, string> } }[] }[] }[] }];
 	const fields = hidden.items[1].items[0].items;
 	assert.equal(fields[2].control.key, "commands/set-dates/property");
-	assert.equal(fields[3].name, "When the property already has a value");
-	assert.deepEqual(fields[3].control, { type: "dropdown", key: "commands/set-dates/mode", options: { add: "Add", replace: "Replace" } });
+	assert.deepEqual(fields[3].control, { type: "dropdown", key: "commands/set-dates/propertyType", options: { date: "Date", link: "Link to a date note", links: "List of links" } });
+	assert.equal(fields[4].name, "When the property already has a value");
+	assert.deepEqual(fields[4].control, { type: "dropdown", key: "commands/set-dates/mode", options: { add: "Add", replace: "Replace" } });
 });

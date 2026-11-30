@@ -1,6 +1,6 @@
 import { writtenIdentity } from "../insertion/property.ts";
 import type { NoteRef } from "../mentions/rows.ts";
-import type { WriteMode } from "./settings.ts";
+import type { PropertyType, WriteMode } from "./settings.ts";
 
 export type PropertyKind = "date" | "datetime" | "list" | "other";
 
@@ -9,6 +9,11 @@ const LIST_WIDGETS = ["multitext", "tags", "aliases"];
 export function propertyKind(widget: string | undefined): PropertyKind {
 	if (widget === "date" || widget === "datetime") return widget;
 	return widget !== undefined && LIST_WIDGETS.includes(widget) ? "list" : "other";
+}
+
+export function kindOfPropertyType(type: PropertyType, widget: string | undefined): PropertyKind {
+	if (type === "date") return widget === "datetime" ? "datetime" : "date";
+	return type === "links" ? "list" : "other";
 }
 
 export interface ValueRequest {

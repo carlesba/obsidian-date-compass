@@ -233,6 +233,7 @@ function commandPageOf(command: DateCommand): ItemLike {
 		isEnabledInDateNotes: () => true,
 		chooseTarget: () => undefined,
 		notify: () => undefined,
+		choose: () => undefined,
 		ribbon: { listed: () => [], source: () => defaultSettings(), appliesLive: () => true, change: () => undefined, choose: () => undefined, notify: () => undefined },
 	});
 	const [, hidden] = (page.items ?? []) as unknown as [ItemLike, ItemLike];
@@ -246,22 +247,25 @@ test("a property command page shows the property and add or replace, and no temp
 		"Name",
 		"Where it writes",
 		"Property to set",
+		"Property type",
 		"When the property already has a value",
-		"What it asks for",
-		"Write each date as",
+		"Dates",
 		"Path in each link",
 		"Target periods",
 		"What the link text says",
 		"Date format of the link text",
 	]);
-	assert.deepEqual(namesOf(commandPageOf({ ...ADD_DATES, link: false }).items ?? []), [
+	assert.deepEqual(namesOf(commandPageOf({ ...ADD_DATES, propertyType: "date" }).items ?? []), ["Name", "Where it writes", "Property to set", "Property type", "Dates", "Target periods"]);
+	assert.deepEqual(namesOf(commandPageOf({ ...ADD_DATES, propertyType: "link" }).items ?? []), [
 		"Name",
 		"Where it writes",
 		"Property to set",
-		"When the property already has a value",
-		"What it asks for",
-		"Write each date as",
+		"Property type",
+		"Dates",
+		"Path in each link",
 		"Target periods",
+		"What the link text says",
+		"Date format of the link text",
 	]);
 });
 
@@ -270,6 +274,7 @@ test("a cursor command page hides the property fields and shows the template and
 	assert.deepEqual(namesOf(page.items ?? []), [
 		"Name",
 		"Where it writes",
+		"Dates",
 		"What it asks for",
 		"Write each date as",
 		"Path in each link",

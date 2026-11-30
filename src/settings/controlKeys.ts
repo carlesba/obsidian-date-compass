@@ -13,7 +13,8 @@ import type { LinkStyle, LinkStyleField } from "../insertion/linkStyle.ts";
 import { LINK_PATHS } from "../insertion/linkPath.ts";
 import { DECORATOR_FIELDS, DOT_COLORS, DOT_COUNTS, DOT_POSITIONS, DOT_SHAPES, DOT_SOURCES, decoratorOf, isAmountPerDot, isMaxDots, readsNotes, validCells, validLinkPlaces, validTimes } from "../calendar/decorators.ts";
 import type { DecoratorField, DotDecorator } from "../calendar/decorators.ts";
-import { ASK_KINDS, COMMAND_DESTINATIONS, COMMAND_FIELDS, WRITE_MODES } from "../commands/settings.ts";
+import { ASK_KINDS, COMMAND_DESTINATIONS, COMMAND_FIELDS, DATE_SOURCES, PROPERTY_TYPES, WRITE_MODES } from "../commands/settings.ts";
+import { isPresetDate } from "../commands/presets.ts";
 import type { CommandField, DateCommand } from "../commands/settings.ts";
 
 export const WEEK_START_KEY = "weekStart";
@@ -299,6 +300,7 @@ export type WriteAs = (typeof WRITE_AS_CHOICES)[number];
 
 function readCommandControl({ command, field }: CommandControl): unknown {
 	if (field === "link") return command.link ? "link" : "text";
+	if (field === "presets") return command.presets[0];
 	return command[field];
 }
 
@@ -312,6 +314,12 @@ function writeCommandControl({ command, field }: CommandControl, value: unknown)
 			return writeChoice(WRITE_MODES, value, (mode) => (command.mode = mode));
 		case "destination":
 			return writeChoice(COMMAND_DESTINATIONS, value, (destination) => (command.destination = destination));
+		case "propertyType":
+			return writeChoice(PROPERTY_TYPES, value, (type) => (command.propertyType = type));
+		case "source":
+			return writeChoice(DATE_SOURCES, value, (source) => (command.source = source));
+		case "presets":
+			return writePresets(command, value);
 		case "name":
 			return writeText(value, (name) => (command.name = name));
 		case "property":
@@ -319,6 +327,13 @@ function writeCommandControl({ command, field }: CommandControl, value: unknown)
 		default:
 			return writeLinkStyleControl(command, field, value);
 	}
+}
+
+function writePresets(command: DateCommand, value: unknown): boolean {
+	if (isPresetDate(value)) command.presets = [value];
+	else if (Array.isArray(value) && value.length > 0 && value.every(isPresetDate)) command.presets = [...value];
+	else return false;
+	return true;
 }
 
 function writeBoolean(value: unknown, write: (value: boolean) => unknown): boolean {

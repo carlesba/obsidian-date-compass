@@ -253,7 +253,8 @@ el acento grave o los corchetes que se emparejan, así que compruébalos tú.
 
 ## Comandos
 
-Un comando pide una fecha o fechas y las escribe en la nota actual. Cada comando aparece en la
+Un comando pide una fecha o fechas, o usa fechas predefinidas como hoy o la semana que viene, y las
+escribe en la nota actual. Cada comando aparece en la
 paleta de comandos como "Date Compass: *nombre*". Ajustes → **Comandos** los lista. Cada fila tiene
 un lápiz para editarlo, un asa para arrastrarlo a otro lugar y una ✕ que lo borra, y **+** añade un
 comando en blanco y abre su página. Un comando que escribe en una propiedad no se ofrece hasta que
@@ -278,7 +279,17 @@ La página de un comando tiene:
     enfocado en la vista de Propiedades, añade a esa propiedad y no aplica la plantilla. En una línea
     del frontmatter que no es una propiedad muestra «Coloca el cursor en una propiedad para añadirle
     fechas.» y no escribe nada.
-- **Propiedad que rellena** y **Cuando la propiedad ya tiene un valor**: solo con **Una propiedad**.
+- **Tipo de propiedad**: solo con **Una propiedad**. Dice lo que guarda la propiedad y ahí sustituye
+  a **Qué pide** y **Escribir cada fecha como**. Al escribir una propiedad para la que Obsidian ya
+  tiene un tipo, se rellena solo: una propiedad de fecha o de fecha y hora da **Fecha**, una de
+  lista, etiquetas o alias da **Lista de enlaces**, y una de texto da **Enlace a una nota de fecha**.
+  Una propiedad sin tipo en Obsidian conserva lo que elegiste; un comando nuevo empieza en **Lista de
+  enlaces**.
+  - **Fecha** pide una fecha y la escribe como `YYYY-MM-DD`, o `YYYY-MM-DDTHH:mm` cuando Obsidian
+    tiene la propiedad como fecha y hora. Siempre sustituye el valor.
+  - **Enlace a una nota de fecha** pide una fecha y escribe un enlace. Siempre sustituye el valor.
+  - **Lista de enlaces** pide **Fechas** y escribe cada fecha como un enlace.
+- **Cuando la propiedad ya tiene un valor**: solo con una propiedad **Lista de enlaces**.
   **Añadir**, la opción por defecto, conserva lo que hay. **Sustituir** lo cambia por las fechas
   nuevas.
   - Añadir en una propiedad de lista, o en una que ya contiene una lista, conserva los elementos y
@@ -288,8 +299,16 @@ La página de un comando tiene:
   - Añadir en una propiedad de texto con un solo valor agrega las fechas nuevas al texto, separadas
     por ", ", y omite la fecha que el texto ya tiene.
   - Añadir en una propiedad vacía o que no existe escribe lo mismo que Sustituir.
-  - Una propiedad de fecha o de fecha y hora solo guarda un valor, así que siempre se sustituye.
-- **Qué pide**: **Una fecha** admite una frase de una nota y muestra en su cuadro la pregunta «¿Qué
+- **Fechas**: **Preguntar al ejecutar** pide las fechas como se describe abajo. **Predefinidas**
+  escribe las fechas elegidas al momento, sin cuadro, contadas desde el día en que se ejecuta el
+  comando: Ayer, Hoy, Mañana, y la semana, el mes, el trimestre y el año pasados, actuales y que
+  vienen. Una propiedad **Fecha** o **Enlace a una nota de fecha** tiene un selector **Fecha
+  predefinida**. Una propiedad **Lista de enlaces**, y un comando que escribe en el cursor, tiene una
+  lista **Fechas predefinidas**: **+** añade una fecha y ✕ quita una, dejando al menos una. Los
+  periodos de destino deciden qué nota escribe cada fecha, como con una frase escrita: con solo Día
+  como destino, Esta semana escribe la nota de hoy. Una fecha predefinida nunca lleva texto de
+  enlace, así que sus ajustes se ocultan.
+- **Qué pide**: solo con **En el cursor** y **Preguntar al ejecutar**. **Una fecha** admite una frase de una nota y muestra en su cuadro la pregunta «¿Qué
   fecha para {name}?» como texto de ayuda; en una propiedad muestra además, encima de los
   resultados, "La fecha se añadirá a la propiedad «{name}»." o "La fecha sustituirá el valor de la
   propiedad «{name}».", que no desaparece al escribir. **Fechas** abre el cuadro de fechas, «¿Qué
@@ -300,7 +319,7 @@ La página de un comando tiene:
   fechas, y cancelar no cambia nada. En una propiedad dice "Las fechas se añadirán a la propiedad
   «{name}»." o "Las fechas sustituirán el valor de la propiedad «{name}»."; la frase dice sustituir
   en una propiedad de fecha o de fecha y hora. ⇧↵ en la lista de `@` abre este mismo cuadro.
-- **Escribir cada fecha como**: **Enlace** escribe cada fecha como un enlace y muestra justo debajo
+- **Escribir cada fecha como**: solo con **En el cursor**. **Enlace** escribe cada fecha como un enlace y muestra justo debajo
   **Ruta en cada enlace**. **Texto plano** escribe la fecha en el formato del tipo de propiedad,
   leído al ejecutar el comando: `YYYY-MM-DD` para fecha, `YYYY-MM-DDTHH:mm` para fecha y hora, y el
   nombre de la nota en los demás tipos. En el cuerpo de la nota es el nombre de la nota, o el texto

@@ -41,7 +41,7 @@ test("a fresh install gets the defaults, with English as the only parser languag
 			{ id: "mention-1", trigger: "@", targets: ["day", "week", "month", "quarter", "year"], template: "{{link}}", linkPath: "shortestWhenSafe", separator: "commaSpace", aliasShape: "format", aliasFormat: "ddd D MMM" },
 		],
 		commands: [
-			{ id: "insert-dates", name: "Insert dates", destination: "cursor", property: "", mode: "add", asks: "dates", link: true, targets: ["day", "week", "month", "quarter", "year"], template: "{{link}}", linkPath: "shortestWhenSafe", separator: "commaSpace", aliasShape: "format", aliasFormat: "ddd D MMM" },
+			{ id: "insert-dates", name: "Insert dates", destination: "cursor", property: "", propertyType: "links", mode: "add", source: "ask", asks: "dates", presets: ["today"], link: true, targets: ["day", "week", "month", "quarter", "year"], template: "{{link}}", linkPath: "shortestWhenSafe", separator: "commaSpace", aliasShape: "format", aliasFormat: "ddd D MMM" },
 		],
 		ribbonButtons: [],
 	});

@@ -3,6 +3,8 @@ import { isRecord } from "../dateNotes/periods.ts";
 import { defaultLinkStyle, mergeLinkStyle } from "../insertion/linkStyle.ts";
 import type { LinkStyle } from "../insertion/linkStyle.ts";
 import { freeId, uniqueId } from "../settings/entryList.ts";
+import { DEFAULT_PRESET_DATES, validPresetDates } from "./presets.ts";
+import type { PresetDate } from "./presets.ts";
 
 export const ASK_KINDS = ["date", "dates"] as const;
 export type AskKind = (typeof ASK_KINDS)[number];
@@ -13,9 +15,15 @@ export type WriteMode = (typeof WRITE_MODES)[number];
 export const COMMAND_DESTINATIONS = ["property", "cursor"] as const;
 export type CommandDestination = (typeof COMMAND_DESTINATIONS)[number];
 
+export const PROPERTY_TYPES = ["date", "link", "links"] as const;
+export type PropertyType = (typeof PROPERTY_TYPES)[number];
+
+export const DATE_SOURCES = ["ask", "preset"] as const;
+export type DateSource = (typeof DATE_SOURCES)[number];
+
 const COMMAND_ID_PREFIX = "command";
 
-export const COMMAND_FIELDS = ["name", "destination", "property", "mode", "asks", "link"] as const;
+export const COMMAND_FIELDS = ["name", "destination", "property", "propertyType", "mode", "source", "asks", "presets", "link"] as const;
 export type CommandField = (typeof COMMAND_FIELDS)[number];
 
 export interface DateCommand extends LinkStyle {
@@ -23,14 +31,23 @@ export interface DateCommand extends LinkStyle {
 	name: string;
 	destination: CommandDestination;
 	property: string;
+	propertyType: PropertyType;
 	mode: WriteMode;
+	source: DateSource;
 	asks: AskKind;
+	presets: PresetDate[];
 	link: boolean;
+}
+
+const COMMAND_DEFAULTS = { propertyType: "links", source: "ask", presets: [...DEFAULT_PRESET_DATES] } as const satisfies Partial<DateCommand>;
+
+function commandDefaults(): Pick<DateCommand, "propertyType" | "source" | "presets"> {
+	return { ...COMMAND_DEFAULTS, presets: [...COMMAND_DEFAULTS.presets] };
 }
 
 export function presetCommands(): DateCommand[] {
 	return [
-		{ ...defaultLinkStyle(), id: "insert-dates", name: t("insertDates"), destination: "cursor", property: "", mode: "add", asks: "dates", link: true },
+		{ ...defaultLinkStyle(), id: "insert-dates", name: t("insertDates"), destination: "cursor", property: "", ...commandDefaults(), mode: "add", asks: "dates", link: true },
 	];
 }
 
@@ -59,14 +76,17 @@ function mergeCommand(data: Record<string, unknown>, earlier: readonly DateComma
 		name: text(data.name),
 		destination: COMMAND_DESTINATIONS.find((destination) => destination === data.destination) ?? "property",
 		property: text(data.property),
+		propertyType: PROPERTY_TYPES.find((type) => type === data.propertyType) ?? COMMAND_DEFAULTS.propertyType,
 		mode: isWriteMode(data.mode) ? data.mode : "add",
+		source: DATE_SOURCES.find((source) => source === data.source) ?? COMMAND_DEFAULTS.source,
 		asks: isAskKind(data.asks) ? data.asks : "dates",
+		presets: validPresetDates(data.presets),
 		link: typeof data.link === "boolean" ? data.link : true,
 	};
 }
 
 export function newCommand(commands: readonly DateCommand[], now: number = Date.now()): DateCommand {
-	return { ...defaultLinkStyle(), id: freeId(commands, `${COMMAND_ID_PREFIX}-${now.toString(36)}`), name: "", destination: "property", property: "", mode: "add", asks: "dates", link: true };
+	return { ...defaultLinkStyle(), id: freeId(commands, `${COMMAND_ID_PREFIX}-${now.toString(36)}`), name: "", destination: "property", property: "", ...commandDefaults(), mode: "add", asks: "dates", link: true };
 }
 
 export function duplicateCommand(commands: readonly DateCommand[], original: DateCommand): DateCommand {
@@ -79,6 +99,26 @@ export function commandName(command: DateCommand): string {
 
 export function commandWarning(command: DateCommand): string | undefined {
 	return command.destination === "property" && command.property.trim() === "" ? t("commandNeedsProperty") : undefined;
+}
+
+export function effectiveCommand(command: DateCommand): DateCommand {
+	if (command.destination === "cursor") return command;
+	const many = command.propertyType === "links";
+	return { ...command, asks: many ? "dates" : "date", mode: many ? command.mode : "replace", link: command.propertyType !== "date" };
+}
+
+export function takesManyDates(command: DateCommand): boolean {
+	return command.destination === "cursor" || command.propertyType === "links";
+}
+
+export function presetsToWrite(command: DateCommand): PresetDate[] {
+	return takesManyDates(command) ? command.presets : command.presets.slice(0, 1);
+}
+
+export function propertyTypeOfWidget(widget: string | undefined): PropertyType | undefined {
+	if (widget === "date" || widget === "datetime") return "date";
+	if (widget === "multitext" || widget === "tags" || widget === "aliases") return "links";
+	return widget === "text" ? "link" : undefined;
 }
 
 export function questionOf(command: DateCommand): string {

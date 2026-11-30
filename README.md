@@ -245,7 +245,8 @@ backtick or brackets that pair up, so check those yourself.
 
 ## Commands
 
-A command asks for a date or dates and writes them to the current note. Every command appears in the
+A command asks for a date or dates, or uses preset ones such as today or next week, and writes them
+to the current note. Every command appears in the
 command palette as "Date Compass: *name*". Settings → **Commands** lists them. Each row has a pencil
 that edits it, a handle to drag it into a new order and a ✕ that deletes it, and **+** adds a blank
 command and opens its page. A command that writes to a property is not offered until it has a
@@ -268,8 +269,17 @@ A command page has:
     with the cursor on a property line in source mode, or a property field focused in the Properties
     view, it adds to that property and skips the template. On a frontmatter line that is not a
     property it shows "Put the cursor on a property to add dates to it." and writes nothing.
-- **Property to set** and **When the property already has a value**: only for **A property**.
-  **Add**, the default, keeps what is there. **Replace** overwrites it.
+- **Property type**: only for **A property**. It says what the property holds and replaces
+  **What it asks for** and **Write each date as** there. Typing a property Obsidian already has a
+  type for fills it in: a date or date and time property gives **Date**, a list, tags or aliases
+  property gives **List of links**, and a text property gives **Link to a date note**. A property
+  Obsidian has no type for keeps the choice you made; a new command starts at **List of links**.
+  - **Date** asks for one date and writes it as `YYYY-MM-DD`, or `YYYY-MM-DDTHH:mm` when Obsidian has
+    the property as date and time. It always replaces the value.
+  - **Link to a date note** asks for one date and writes one link. It always replaces the value.
+  - **List of links** asks for **Dates** and writes every date as a link.
+- **When the property already has a value**: only for a **List of links** property. **Add**, the
+  default, keeps what is there. **Replace** overwrites it.
   - Add on a list property, or on a property that already holds a list, keeps the items and writes
     the new dates after them, unsorted. A date already in the list is skipped; two entries are the
     same when their text is equal after trimming, so `[[2026-11-18]]` and `2026-11-18` are
@@ -277,8 +287,15 @@ A command page has:
   - Add on a text property that holds one value appends the new dates to the text, separated by
     ", ", and skips a date the text already has.
   - Add on an empty or missing property writes the same as Replace.
-  - A date or date and time property holds one value, so it is always replaced.
-- **What it asks for**: **One date** takes a phrase for one note and shows its question, "Which date
+- **Dates**: **Ask when run** asks for the dates as described below. **Preset** writes the chosen
+  dates straight away, with no box, counted from the day the command runs: Yesterday, Today,
+  Tomorrow, and Last, This and Next week, month, quarter and year. A **Date** or **Link to a date
+  note** property gets one **Preset date** select. A **List of links** property, and a command that
+  writes at the cursor, gets a **Preset dates** list: **+** adds a date and ✕ removes one, keeping at
+  least one. The target periods decide which note each preset writes, as for a typed phrase: with
+  only Day as a target, This week writes today's note. A preset never gets link text, so the link
+  text settings are hidden.
+- **What it asks for**: only for **At the cursor** with **Ask when run**. **One date** takes a phrase for one note and shows its question, "Which date
   for {name}?", as the box's placeholder; for a property it also shows "The date will be added to the
   property {name}." or "The date will replace the value of the property {name}." above the results,
   which stays while you type. **Dates** opens the dates box, "Which dates for {name}?", for any
@@ -288,7 +305,7 @@ A command page has:
   added to the property {name}." or "Dates will replace the value of the property {name}."; the
   sentence says replace for a date or date and time property. Shift+Enter in the `@` list opens this
   same box.
-- **Write each date as**: **Link** writes each date as a link, and shows **Path in each link** right
+- **Write each date as**: only for **At the cursor**. **Link** writes each date as a link, and shows **Path in each link** right
   under it. **Plain text** writes the date in the format of the property type, read when the command
   runs: `YYYY-MM-DD` for a date property, `YYYY-MM-DDTHH:mm` for date and time, and the note name for
   any other type. In the note body it is the note name, or the link text when you ask for it. Plain

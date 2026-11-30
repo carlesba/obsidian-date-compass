@@ -17,7 +17,7 @@ export function dateNotesWithoutQuarter(): DateNotesSettings {
 }
 
 export function propertyCommand(id: string, name: string, property: string): DateCommand {
-	return { ...defaultLinkStyle(), id, name, destination: "property", property, mode: "add", asks: "dates", link: true };
+	return { ...defaultLinkStyle(), id, name, destination: "property", property, propertyType: "links", mode: "add", source: "ask", asks: "dates", presets: ["today"], link: true };
 }
 
 export function cursorAndPropertyCommands(): DateCommand[] {
