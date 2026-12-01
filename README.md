@@ -47,7 +47,7 @@ Spanish. Date Compass never guesses.
 | `this week`, `next week`, `last week`, `W50`, `2026-W48` | week notes 2026-W47, W48, W46, W50, W48 |
 | `week of dec 3` | the week note that contains 3 Dec: 2026-W49 |
 | `this month`, `last month`, `march` | month notes 2026-11, 2026-10, 2026-03 |
-| `next quarter`, `Q1`, `2026-Q1` | quarter notes 2027-Q1, 2026-Q1, 2026-Q1 |
+| `next quarter`, `Q1`, `2026-Q1`, `27q2` | quarter notes 2027-Q1, 2026-Q1, 2026-Q1, 2027-Q2 |
 | `next year`, `2027` | the year note 2027 |
 
 Units can be written `d day days`, `w wk week weeks`, `m mo month months`, `q quarter quarters`,

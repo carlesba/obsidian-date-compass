@@ -20,6 +20,10 @@ export function fourDigitNumber(): Element {
 	return token("number", (meaning) => meaning.type === "number" && meaning.digits === 4);
 }
 
+export function twoDigitNumber(): Element {
+	return token("number", (meaning) => meaning.type === "number" && meaning.digits === 2);
+}
+
 export function digitNumber(): Element {
 	return token("number", (meaning) => meaning.type === "number" && meaning.digits !== undefined);
 }

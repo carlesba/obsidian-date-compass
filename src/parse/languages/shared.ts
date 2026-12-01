@@ -1,4 +1,4 @@
-import { digitNumber, fourDigitNumber, numberOf, symbol, token, unit, unitOf } from "../shape.ts";
+import { digitNumber, fourDigitNumber, twoDigitNumber, numberOf, symbol, token, unit, unitOf } from "../shape.ts";
 import type { Language } from "../types.ts";
 
 export const shared: Language = {
@@ -62,6 +62,11 @@ export const shared: Language = {
 			produces: "period",
 			elements: [fourDigitNumber(), symbol("-"), unit("quarter"), digitNumber()],
 			build: ([year, , , index]) => ({ kind: "period", unit: "quarter", anchor: { explicit: { year: numberOf(year), index: numberOf(index) } } }),
+		},
+		{
+			produces: "period",
+			elements: [twoDigitNumber(), unit("quarter"), digitNumber()],
+			build: ([year, , index]) => ({ kind: "period", unit: "quarter", anchor: { explicit: { year: 2000 + numberOf(year), index: numberOf(index) } } }),
 		},
 		{
 			produces: "period",

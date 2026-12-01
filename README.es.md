@@ -49,7 +49,7 @@ significados y eliges tú, con el primer idioma de la lista arriba: `mar` es mar
 | `this week`, `next week`, `last week`, `W50`, `2026-W48` | notas semanales 2026-W47, W48, W46, W50, W48 |
 | `week of dec 3` | la nota semanal que contiene el 3 dic: 2026-W49 |
 | `this month`, `last month`, `march` | notas mensuales 2026-11, 2026-10, 2026-03 |
-| `next quarter`, `Q1`, `2026-Q1` | notas trimestrales 2027-Q1, 2026-Q1, 2026-Q1 |
+| `next quarter`, `Q1`, `2026-Q1`, `27q2` | notas trimestrales 2027-Q1, 2026-Q1, 2026-Q1, 2027-Q2 |
 | `next year`, `2027` | la nota anual 2027 |
 
 Las unidades se escriben `d day days`, `w wk week weeks`, `m mo month months`, `q quarter
