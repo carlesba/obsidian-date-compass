@@ -55,6 +55,11 @@ export const shared: Language = {
 		},
 		{
 			produces: "period",
+			elements: [twoDigitNumber(), unit("week"), digitNumber()],
+			build: ([year, , index]) => ({ kind: "period", unit: "week", anchor: { explicit: { year: 2000 + numberOf(year), index: numberOf(index) } } }),
+		},
+		{
+			produces: "period",
 			elements: [unit("quarter"), digitNumber()],
 			build: ([, index]) => ({ kind: "period", unit: "quarter", anchor: { explicit: { index: numberOf(index) } } }),
 		},

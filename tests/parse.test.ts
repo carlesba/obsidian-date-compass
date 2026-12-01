@@ -93,6 +93,8 @@ const shapes: Array<[string, string]> = [
 	["2026-W48", "2026-W48"],
 	["2027-Q2", "2027-Q2"],
 	["27q2", "2027-Q2"],
+	["27w10", "2027-W10"],
+	["26W48", "2026-W48"],
 	["27Q4", "2027-Q4"],
 	["2026-12-03", "2026-12-03"],
 	["3/12/2027", "2027-12-03"],
@@ -150,6 +152,7 @@ test("impossible dates and unknown words give no interpretation", () => {
 	assert.deepEqual(results("feb 30"), []);
 	assert.deepEqual(results("Q5"), []);
 	assert.deepEqual(results("27q5"), []);
+	assert.deepEqual(results("27w54"), []);
 	assert.deepEqual(results("W54"), []);
 	assert.deepEqual(results("next banana"), []);
 	assert.deepEqual(results("next we"), []);

@@ -44,7 +44,7 @@ Spanish. Date Compass never guesses.
 | `in 40 days`, `40d` | 27 Dec |
 | `dec 3`, `3 dec`, `december 3rd`, `2026-12-03` | 3 Dec; without a year, a named month and day mean the next occurrence, including today |
 | `3/12` | 3 Dec (see **Read typed dates like**) |
-| `this week`, `next week`, `last week`, `W50`, `2026-W48` | week notes 2026-W47, W48, W46, W50, W48 |
+| `this week`, `next week`, `last week`, `W50`, `2026-W48`, `27w10` | week notes 2026-W47, W48, W46, W50, W48, 2027-W10 |
 | `week of dec 3` | the week note that contains 3 Dec: 2026-W49 |
 | `this month`, `last month`, `march` | month notes 2026-11, 2026-10, 2026-03 |
 | `next quarter`, `Q1`, `2026-Q1`, `27q2` | quarter notes 2027-Q1, 2026-Q1, 2026-Q1, 2027-Q2 |
